@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/docs-dev-blue.svg" alt="Documentation: stable" width="120">
 </a>
 <a href="https://codecov.io/gh/Marco-Congedo/FluxSPDlayers.jl">
-  <img src="https://codecov.io/gh/Marco-Congedo/FluxSPDlayers.jl/branch/master/graph/badge.svg" alt="Codecov coverage">
+  <img src="https://codecov.io/gh/Marco-Congedo/FluxSPDlayers.jl/branch/master/graph/badge.svg" alt="Codecov coverage" width="120">
 </a>
 
 ---
