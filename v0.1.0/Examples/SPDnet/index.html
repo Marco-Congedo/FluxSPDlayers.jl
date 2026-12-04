@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>- · FluxSPDlayers</title><meta name="title" content="- · FluxSPDlayers"/><meta property="og:title" content="- · FluxSPDlayers"/><meta property="twitter:title" content="- · FluxSPDlayers"/><meta name="description" content="Documentation for FluxSPDlayers."/><meta property="og:description" content="Documentation for FluxSPDlayers."/><meta property="twitter:description" content="Documentation for FluxSPDlayers."/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/documentercitations/citations-hover.css" rel="stylesheet" type="text/css"/><link href="../../assets/documentercitations/citations.css" rel="stylesheet" type="text/css"/><script src="../../assets/documentercitations/citations-data.js"></script><script src="../../assets/documentercitations/citations-hover.js"></script><script src="../../assets/documentercitations/citations-backlinks.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="FluxSPDlayers logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">FluxSPDlayers</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Documentation</a></li><li><a class="tocitem" href="../../FluxSPDlayers/">  🟦➜🟨 SPD Layers</a></li><li><a class="tocitem" href="../../API/">  🗄️ API</a></li><li><a class="tocitem" href="../../examples/">💡 Examples</a></li><li><a class="tocitem" href="../../references/">🎓  References</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>-</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>-</a></li></ul></nav><div class="docs-right"><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h2 id="SPDnet-example"><a class="docs-heading-anchor" href="#SPDnet-example">SPDnet example</a><a id="SPDnet-example-1"></a><a class="docs-heading-anchor-permalink" href="#SPDnet-example" title="Permalink"></a></h2><p><a href="#Code-for-SPDnet-example">💻 Full Code</a></p><p>First, let us declare the dependencies. Then, generate some data and cast it as a tensor using the <code>gen2ClassData</code> and <code>hermVec2tensor</code> functions in <a href="https://github.com/Marco-Congedo/PosDefManifoldML.jl">PosDefManifoldML.jl</a>.</p><pre><code class="language-julia hljs">using Dates
+using Random
+using Zygote
+using PosDefManifoldML
+using Statistics: mean
+using Flux
+using FluxSPDlayers
+
+#= 
+Generate random data for two classes; 
+SPD matrices of size nxn;
+128 training matrices per class, 64 test matrices per class
+data loader with batch size b
+=#
+begin
+    Random.seed!(1234)
+    n = 32 # size of the input data
+    p = 16 # output of the BiMap layer
+    b = 32 # batch size
+
+    # gen2ClassData and hermVec2tensor are in PosDefManifoldML.jl
+    PTr, PTe, yTr, yTe=gen2ClassData(n, 256, 256, 64, 64, 0.15);
+    Xtr = hermVec2tensor(PTr);
+    Xte = hermVec2tensor(PTe);
+    
+    Ytr = Flux.onehotbatch(yTr, 1:2); # training set labels
+    Yte = Flux.onehotbatch(yTe, 1:2); # test set labels
+    
+    trainloader = Flux.DataLoader((Xtr, Ytr); batchsize=b, shuffle=true)
+end</code></pre><p>Then, set-up the architecture, the loss-function and the optimiser:</p><pre><code class="language-julia hljs">#=
+SPDnet: Bimap ➤ ReEig ➤ LogEig ➤| Flatten ➤ Dense
+p is the output dimension of the BiMap layer
+NB: the robust LogEig includes a ReEig activation
+=#
+net = Chain(
+            bimap   = BiMap(n =&gt; p), 
+            logEig  = LogEig(; robust=true, ϵ=1e-3), 
+            flatten = FlattenSPD(; offdiag_w=1.0), 
+            dense   = Flux.f64(Dense((p*(p+1))÷2 =&gt; 2 ))
+        )
+
+# loss and (Adam) optimizer - see Flux.jl for options
+loss(m, x, y) = Flux.logitcrossentropy(m(x), y);
+
+# optimiser
+opt_state = Flux.setup(Adam(1e-3), net);</code></pre><p>Finally, train the network. For the <code>BiMap layer</code>, we use the (adaptive) localized Cayley parametrization (<a href="../../references/#kume2024" id="kume2024-cite-7">Kume and Yamada, 2024</a>) (either calling manually <code>FluxSPDlayers.alcp!</code> after each call to <code>Flux.update</code>, or just replacing the latter by <code>FluxSPDlayers.update_alcp!</code>):</p><pre><code class="language-julia hljs"># training loop: alcp! is called after every optimizer update
+trainmode!(net) # good practice, see below
+for epoch in 1:24
+    ⌚ = now()
+    nrec = 0                                   # recenterings during this epoch
+    for (x, y) in trainloader
+        # only next line is traced by the AD engine
+        l, grads = Flux.withgradient(m -&gt; loss(m, x, y), net) # Duplicated(net) for Enzyme
+        Flux.update!(opt_state, net, grads[1])
+        nrec += alcp!(opt_state, net) 
+
+        # If we do not track nrec, the last two lines can be simply replaced by:
+        # update_alcp!(opt_state, net, grads[1])
+    end
+
+    testmode!(net) # good practice, see below
+    acc_te = mean(Flux.onecold(net(Xte), 1:2) .== yTe)
+    execution_time = now()-⌚
+    println(&quot;Epoch $epoch | Time = $(execution_time) | &quot;,
+            &quot;Train loss = $(round(loss(net, Xtr, Ytr), digits=4)) | &quot;,
+            &quot;Test acc = $(round(acc_te, digits=3)) | &quot;,
+            &quot;recenterings = $nrec&quot;)
+end</code></pre><details class="admonition is-details" id="Comments-b26e7c19b6345712"><summary class="admonition-header">Comments<a class="admonition-anchor" href="#Comments-b26e7c19b6345712" title="Permalink"></a></summary><div class="admonition-body"><ul><li>specifying <code>trainmode!(model)</code> and <code>testmode!(model)</code> is needed only for models behaving differently in train and test mode, for example, using a <code>Dropout</code> or  <code>BatchNorm</code> layer. It is good practice to use them anyway.</li></ul></div></details><h4 id="Code-for-SPDnet-example"><a class="docs-heading-anchor" href="#Code-for-SPDnet-example">Code for SPDnet example</a><a id="Code-for-SPDnet-example-1"></a><a class="docs-heading-anchor-permalink" href="#Code-for-SPDnet-example" title="Permalink"></a></h4><pre class="documenter-example-output"><code class="nohighlight hljs ansi">using Dates
+using Random
+using Zygote
+using PosDefManifoldML
+using Statistics: mean
+using Flux
+using FluxSPDlayers
+#=
+Generate random data for two classes;
+SPD matrices of size nxn;
+128 training matrices per class, 64 test matrices per class
+data loader with batch size b
+=#
+begin
+    Random.seed!(1234)
+    n = 32 # size of the input data
+    p = 16 # output of the BiMap layer
+    b = 32 # batch size
+    # gen2ClassData and hermVec2tensor are in PosDefManifoldML.jl
+    PTr, PTe, yTr, yTe=gen2ClassData(n, 256, 256, 64, 64, 0.15);
+    Xtr = hermVec2tensor(PTr);
+    Xte = hermVec2tensor(PTe);
+
+    Ytr = Flux.onehotbatch(yTr, 1:2); # training set labels
+    Yte = Flux.onehotbatch(yTe, 1:2); # test set labels
+
+    trainloader = Flux.DataLoader((Xtr, Ytr); batchsize=b, shuffle=true)
+end
+
+#=
+SPDnet: Bimap ➤ ReEig ➤ LogEig ➤| Flatten ➤ Dense
+p is the output dimension of the BiMap layer
+NB: the robust LogEig includes a ReEig activation
+=#
+net = Chain(
+            bimap   = BiMap(n =&gt; p),
+            logEig  = LogEig(; robust=true, ϵ=1e-3),
+            flatten = FlattenSPD(; offdiag_w=1.0),
+            dense   = Flux.f64(Dense((p*(p+1))÷2 =&gt; 2 ))
+        )
+# loss and (Adam) optimizer - see Flux.jl for options
+loss(m, x, y) = Flux.logitcrossentropy(m(x), y);
+# optimiser
+opt_state = Flux.setup(Adam(1e-3), net);
+
+# training loop: alcp! is called after every optimizer update
+trainmode!(net) # good practice, see below
+for epoch in 1:24
+    ⌚ = now()
+    nrec = 0                                   # recenterings during this epoch
+    for (x, y) in trainloader
+        # only next line is traced by the AD engine
+        l, grads = Flux.withgradient(m -&gt; loss(m, x, y), net) # Duplicated(net) for Enzyme
+        Flux.update!(opt_state, net, grads[1])
+        nrec += alcp!(opt_state, net)
+        # If we do not track nrec, the last two lines can be simply replaced by:
+        # update_alcp!(opt_state, net, grads[1])
+    end
+    testmode!(net) # good practice, see below
+    acc_te = mean(Flux.onecold(net(Xte), 1:2) .== yTe)
+    execution_time = now()-⌚
+    println(&quot;Epoch $epoch | Time = $(execution_time) | &quot;,
+            &quot;Train loss = $(round(loss(net, Xtr, Ytr), digits=4)) | &quot;,
+            &quot;Test acc = $(round(acc_te, digits=3)) | &quot;,
+            &quot;recenterings = $nrec&quot;)
+end</code></pre><p><a href="#SPDnet-example">⬆️ Go to Top  </a> -  <a href="../../examples/#Examples">📌 More Examples</a></p></article><nav class="docs-footer"><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 4 December 2026 22:08">Friday 4 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

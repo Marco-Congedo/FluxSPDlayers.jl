@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>- · FluxSPDlayers</title><meta name="title" content="- · FluxSPDlayers"/><meta property="og:title" content="- · FluxSPDlayers"/><meta property="twitter:title" content="- · FluxSPDlayers"/><meta name="description" content="Documentation for FluxSPDlayers."/><meta property="og:description" content="Documentation for FluxSPDlayers."/><meta property="twitter:description" content="Documentation for FluxSPDlayers."/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/documentercitations/citations-hover.css" rel="stylesheet" type="text/css"/><link href="../../assets/documentercitations/citations.css" rel="stylesheet" type="text/css"/><script src="../../assets/documentercitations/citations-data.js"></script><script src="../../assets/documentercitations/citations-hover.js"></script><script src="../../assets/documentercitations/citations-backlinks.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="FluxSPDlayers logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">FluxSPDlayers</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Documentation</a></li><li><a class="tocitem" href="../../FluxSPDlayers/">  🟦➜🟨 SPD Layers</a></li><li><a class="tocitem" href="../../API/">  🗄️ API</a></li><li><a class="tocitem" href="../../examples/">💡 Examples</a></li><li><a class="tocitem" href="../../references/">🎓  References</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>-</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>-</a></li></ul></nav><div class="docs-right"><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h2 id="DASPnet-example"><a class="docs-heading-anchor" href="#DASPnet-example">DASPnet example</a><a id="DASPnet-example-1"></a><a class="docs-heading-anchor-permalink" href="#DASPnet-example" title="Permalink"></a></h2><p><a href="#Code-for-DASPnet-example">💻 Full Code</a></p><p>First, let us declare the dependencies and generate some data.</p><p>For this example, we consider 4 domains. The data is the same for all domains, but is rotated by a different random orthogonal matrix for each domain.</p><p>For generating the data and cast it as a tensor, we use the <code>gen2ClassData</code> and <code>hermVec2tensor</code> functions in <a href="https://github.com/Marco-Congedo/PosDefManifoldML.jl">PosDefManifoldML.jl</a>.</p><p>For generating a random orthogonal matrix we use function <code>randU</code> in <a href="https://github.com/Marco-Congedo/PosDefManifold.jl">PosDefManifold.jl</a>.</p><p>For the batched multiplications we use the <code>⊠</code> operator in <a href="https://github.com/FluxML/NNlib.jl">NNlib.jl</a>.</p><pre><code class="language-julia hljs">using Dates
+using Random
+using NNlib
+using Zygote # or Enzyme
+using PosDefManifold
+using PosDefManifoldML
+using Statistics: mean
+using Flux
+using Functors
+using FluxSPDlayers
+
+#=
+Generate data for four domains and two classes.
+SPD matrices of size n×n.
+256 training samples and 128 test samples per domain.
+Batch size b = 32 per domain.
+=#
+begin
+    Random.seed!(1234)
+    n = 32 # size of the input data
+    p = 16 # output of the domain-aware BiMap layer
+    q = 16 # output of the shared BiMap layer
+    ndomains = 4
+    b = 32
+
+    PTr, PTe, yTr, yTe = gen2ClassData(n, 256, 256, 64, 64, 0.15)
+    Xtr = hermVec2tensor(PTr)
+    Xte = hermVec2tensor(PTe)
+
+    Ytr = Flux.onehotbatch(yTr, 1:2)
+    Yte = Flux.onehotbatch(yTe, 1:2)
+
+    # ndomains random orthogonal matrices
+    U = [randU(n) for d in 1:ndomains]
+
+    trainloader = [Flux.DataLoader((U[d]&#39; ⊠ Xtr ⊠ U[d], Ytr);
+                                    batchsize=b,
+                                    shuffle=true)
+        for d in 1:ndomains
+    ]
+
+    testdata = [(U[d]&#39; ⊠ Xte ⊠ U[d], Yte) for d in 1:ndomains]
+end</code></pre><p>Next, specify a model (architecture).  First, define a structure composed of two blocks: a block of SPD layers and a head block. The structure is registered in Flux and a function is provided for the forward pass. Then, create the model.</p><pre><code class="language-julia hljs"># Domain-aware network structure.
+struct DomainNet
+    spd_layers
+    head
+end
+
+# Register the structure with Flux 
+Functors.@functor DomainNet (spd_layers, head)
+
+# specify the forward pass using FluxSPDlayers.forward
+(model::DomainNet)(x, d::Integer) = 
+    model.head(forward(model.spd_layers, x, d))
+
+# Instantiate the DASP network
+# NB: the robust LogEig includes a ReEig activation
+spd_layers = Chain(
+    DA_BiMap(ndomains, n =&gt; p),
+    ReEig(ϵ=1e-3),
+    BiMap(p =&gt; q),
+    LogEig(robust=true, ϵ=1e-3)
+)
+
+head = Chain(
+    FlattenSPD(offdiag_w=1.0),
+    Flux.f64(Dense((q * (q + 1)) ÷ 2 =&gt; 2))
+)    
+
+net = DomainNet(spd_layers, head)</code></pre><p>Next, set-up the loss-function and the optimiser. See <a href="https://github.com/fluxml/flux.jl">Flux.jl</a> for options:</p><pre><code class="language-julia hljs">loss(model, x, y, d) = Flux.logitcrossentropy(model(x, d), y)
+opt_state = Flux.setup(Adam(1e-3), net)</code></pre><p>Finally, train the network. For the <code>DA_Bimap</code> and <code>BiMap</code> layer, we use the (adaptive) localized Cayley Parametrization (<a href="../../references/#kume2024" id="kume2024-cite-8">Kume and Yamada, 2024</a>)  (either calling manually <code>FluxSPDlayers.alcp!</code> after each call to <code>Flux.update</code>, or just replacing the latter by <code>FluxSPDlayers.update_alcp!</code>):</p><pre><code class="language-julia hljs"># Training loop: alcp! is called after every optimizer update.
+trainmode!(net) # good practice, see below
+for epoch in 1:24
+    ⌚ = now()
+    train_loss = 0.0
+    nbatches = 0
+    nrec = 0                                   # recenterings during this epoch
+
+    # Train on each domain in turn
+    for d in 1:ndomains
+        for (x, y) in trainloader[d]
+            l, grads = Flux.withgradient( # &lt;- only this is traced by the AD engine
+                model -&gt; loss(model, x, y, d), net # Duplicated(net) for Enzyme
+            )
+            Flux.update!(opt_state, net, grads[1])
+            nrec += alcp!(opt_state, net; domain=d)
+
+            # If we do not track nrec, the last two lines can be simply replaced by:
+            # update_alcp!(opt_state, net, grads[1]; domain=d)
+
+            train_loss += l
+            nbatches += 1
+        end
+    end
+
+    # Test accuracy averaged across domains
+    testmode!(net) # good practice, see below
+    acc_te = mean([
+        mean(Flux.onecold(net(X, d), 1:2) .== Flux.onecold(Y, 1:2))
+        for (d, (X, Y)) in enumerate(testdata)
+    ])
+
+    # Average loss over all batches across all domains
+    avg_train_loss = train_loss / nbatches
+
+    println(
+        &quot;Epoch $epoch | Time = $(now() - ⌚) | &quot;,
+        &quot;Train loss = $(round(avg_train_loss, digits=4)) | &quot;,
+        &quot;Test acc = $(round(acc_te, digits=3)) | &quot;,
+        &quot;recenterings = $nrec&quot;
+    )
+end</code></pre><details class="admonition is-details" id="Comments-b26e7c19b6345712"><summary class="admonition-header">Comments<a class="admonition-anchor" href="#Comments-b26e7c19b6345712" title="Permalink"></a></summary><div class="admonition-body"><ul><li>specifying <code>trainmode!(model)</code> and <code>testmode!(model)</code> is needed only for models behaving differently in train and test mode, for example, using a <code>Dropout</code> or  <code>BatchNorm</code> layer. It is good practice to use them anyway.</li></ul></div></details><h4 id="Code-for-DASPnet-example"><a class="docs-heading-anchor" href="#Code-for-DASPnet-example">Code for DASPnet example</a><a id="Code-for-DASPnet-example-1"></a><a class="docs-heading-anchor-permalink" href="#Code-for-DASPnet-example" title="Permalink"></a></h4><pre class="documenter-example-output"><code class="nohighlight hljs ansi">using Dates
+using Random
+using NNlib
+using Zygote # or Enzyme
+using PosDefManifold
+using PosDefManifoldML
+using Statistics: mean
+using Flux
+using Functors
+using FluxSPDlayers
+#=
+Generate data for four domains and two classes.
+SPD matrices of size n×n.
+256 training samples and 128 test samples per domain.
+Batch size b = 32 per domain.
+=#
+begin
+    Random.seed!(1234)
+    n = 32 # size of the input data
+    p = 16 # output of the domain-aware BiMap layer
+    q = 16 # output of the shared BiMap layer
+    ndomains = 4
+    b = 32
+    PTr, PTe, yTr, yTe = gen2ClassData(n, 256, 256, 64, 64, 0.15)
+    Xtr = hermVec2tensor(PTr)
+    Xte = hermVec2tensor(PTe)
+    Ytr = Flux.onehotbatch(yTr, 1:2)
+    Yte = Flux.onehotbatch(yTe, 1:2)
+    # ndomains random orthogonal matrices
+    U = [randU(n) for d in 1:ndomains]
+    trainloader = [Flux.DataLoader((U[d]&#39; ⊠ Xtr ⊠ U[d], Ytr);
+                                    batchsize=b,
+                                    shuffle=true)
+        for d in 1:ndomains
+    ]
+    testdata = [(U[d]&#39; ⊠ Xte ⊠ U[d], Yte) for d in 1:ndomains]
+end
+
+# Domain-aware network structure.
+struct DomainNet
+    spd_layers
+    head
+end
+# Register the structure with Flux
+Functors.@functor DomainNet (spd_layers, head)
+# specify the forward pass using FluxSPDlayers.forward
+(model::DomainNet)(x, d::Integer) =
+    model.head(forward(model.spd_layers, x, d))
+# Instantiate the DASP network
+# NB: the robust LogEig includes a ReEig activation
+spd_layers = Chain(
+    DA_BiMap(ndomains, n =&gt; p),
+    ReEig(ϵ=1e-3),
+    BiMap(p =&gt; q),
+    LogEig(robust=true, ϵ=1e-3)
+)
+head = Chain(
+    FlattenSPD(offdiag_w=1.0),
+    Flux.f64(Dense((q * (q + 1)) ÷ 2 =&gt; 2))
+)
+net = DomainNet(spd_layers, head)
+
+loss(model, x, y, d) = Flux.logitcrossentropy(model(x, d), y)
+opt_state = Flux.setup(Adam(1e-3), net)
+
+# Training loop: alcp! is called after every optimizer update.
+trainmode!(net) # good practice, see below
+for epoch in 1:24
+    ⌚ = now()
+    train_loss = 0.0
+    nbatches = 0
+    nrec = 0                                   # recenterings during this epoch
+    # Train on each domain in turn
+    for d in 1:ndomains
+        for (x, y) in trainloader[d]
+            l, grads = Flux.withgradient( # &lt;- only this is traced by the AD engine
+                model -&gt; loss(model, x, y, d), net # Duplicated(net) for Enzyme
+            )
+            Flux.update!(opt_state, net, grads[1])
+            nrec += alcp!(opt_state, net; domain=d)
+            # If we do not track nrec, the last two lines can be simply replaced by:
+            # update_alcp!(opt_state, net, grads[1]; domain=d)
+            train_loss += l
+            nbatches += 1
+        end
+    end
+    # Test accuracy averaged across domains
+    testmode!(net) # good practice, see below
+    acc_te = mean([
+        mean(Flux.onecold(net(X, d), 1:2) .== Flux.onecold(Y, 1:2))
+        for (d, (X, Y)) in enumerate(testdata)
+    ])
+    # Average loss over all batches across all domains
+    avg_train_loss = train_loss / nbatches
+    println(
+        &quot;Epoch $epoch | Time = $(now() - ⌚) | &quot;,
+        &quot;Train loss = $(round(avg_train_loss, digits=4)) | &quot;,
+        &quot;Test acc = $(round(acc_te, digits=3)) | &quot;,
+        &quot;recenterings = $nrec&quot;
+    )
+end</code></pre><p><a href="#DASPnet-example">⬆️ Go to Top  </a> -  <a href="../../examples/#Examples">📌 More Examples</a></p></article><nav class="docs-footer"><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 4 December 2026 22:08">Friday 4 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
