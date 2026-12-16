@@ -5,7 +5,7 @@ This is a light-weight package implementing layers for building **neural network
 *Example architecture*
 ![Example of SPD Architecture](assets/Fig1.png)
 
-All SPD layers supports **batches** of ``B`` SPD matrices of dimension ``n \times n``  in the form of a ``n \times n \times B`` tensor, that is, a Julia type `AbstractArray{T,3} where T<:AbstractFloat`.
+All SPD layers support **batches** of ``B`` SPD matrices of dimension ``n \times n``  in the form of a ``n \times n \times B`` tensor, that is, a Julia type `AbstractArray{T,3} where T<:AbstractFloat`.
 
 All SPD layers implement a **custom backpropagation rule** through [ChainRulesCore.jl](https://github.com/JuliaDiff/ChainRulesCore.jl). For spectral operations on the SPD manifold, this package uses the highly-specialized package [ChainRulesSPD.jl](https://github.com/Marco-Congedo/ChainRulesSPD.jl).
 
