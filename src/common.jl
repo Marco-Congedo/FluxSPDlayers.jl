@@ -14,7 +14,7 @@ If the layer is [domain-invariant](@ref "SPD Layers"), return string "agnostic"
 !!! details "Examples"
 
     ```julia
-    using SPDLayers
+    using FluxSPDLayers
 
     spd_layers=(b=BiMap(10 => 5), r=ReEig(), i=LogEig());
     #=  Or,

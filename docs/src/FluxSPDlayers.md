@@ -96,7 +96,7 @@ SPD layers are divided in three types, all a subtype of [Layer](@ref "Types"):
 | [`DA_NorScal`](@ref) | Container for [`NorScal`](@ref) layers | 
 | [`DA_PolyAct`](@ref) | Container for [`PolyAct`](@ref) layers | 
 | [`DA_PowCho`](@ref) | Container for [`PowCho`](@ref) layers | 
-| [`DA_Stanh`](@ref) | Container for [`DA_Stanh`](@ref) layers |
+| [`DA_Stanh`](@ref) | Container for [`Stanh`](@ref) layers |
 
 ---
 
