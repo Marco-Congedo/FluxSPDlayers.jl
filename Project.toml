@@ -1,6 +1,6 @@
 name = "FluxSPDlayers"
 uuid = "652ea2cf-f386-4962-b0f0-a9a7dcc6b842"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Marco Congedo <marco[DOT]congedo[AT]gmail[DOT]com>"]
 
 [deps]
