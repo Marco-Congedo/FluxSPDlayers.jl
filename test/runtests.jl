@@ -67,3 +67,6 @@ include("test_EqEig.jl")
 include("test_IdEig.jl")
 include("test_LogEig.jl")
 include("test_ReEig.jl")
+
+include("test_FlattenSPD.jl")
+
