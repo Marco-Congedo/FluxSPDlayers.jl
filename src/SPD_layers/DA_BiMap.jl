@@ -44,7 +44,8 @@ end
             <same kwargs as method 1)>
 
 4) DA_BiMap(ndomains::Int, Ns::Vector{Int}, ps::Vector{Int};
-            <same kwargs as method 1)>```
+            <same kwargs as method 1)>
+```
 
 [Domain-aware](@ref "SPD Layers") bi-linear orthonormal map. It is a container of `ndomains` [`BiMap`](@ref) layers, one per domain, each learning its own
 matrix ``U_d\\in\\textrm{St}(p_d,N_d)`` with orthonormal columns. The layer is called as `l(X, d)`, which applies the layer of domain `d`, ``Y=U_d^TXU_d``, to the batch `X`.
